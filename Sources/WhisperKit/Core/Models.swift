@@ -370,20 +370,22 @@ open class DecodingInputs: DecodingInputsType {
         // it will be overwritten by the new data without impact on the output
         cacheLength[0] = NSNumber(value: prefilledCacheSize)
 
+        let n = min(maxTokenContext,
+                        kvCacheUpdateMask.count,
+                        decoderKeyPaddingMask.count)
+        
         // Store token history and
         // Reset masks to prepare for next window
-        for i in 0..<maxTokenContext {
-            if i <= prefilledCacheSize {
-                // Inside overlap window
-                decoderKeyPaddingMask[i] = 0
-                kvCacheUpdateMask[i - 1] = 0
-                kvCacheUpdateMask[i] = 1
-            } else {
-                // Padding
-                decoderKeyPaddingMask[i] = -10000
-                kvCacheUpdateMask[i] = 0
+        for i in 0..<n {
+                if i <= prefilledCacheSize {
+                    decoderKeyPaddingMask[i] = 0
+                    if i > 0 { kvCacheUpdateMask[i - 1] = 0 }
+                    kvCacheUpdateMask[i] = 1
+                } else {
+                    decoderKeyPaddingMask[i] = -10000
+                    kvCacheUpdateMask[i] = 0
+                }
             }
-        }
     }
 }
 
